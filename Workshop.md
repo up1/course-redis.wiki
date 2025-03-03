@@ -176,4 +176,33 @@ ZREM product:viewcount product:1
 
 ```
 
+## [Bloom filter](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/)
+* a probabilistic data structure that checks for presence of an item in a set
+* reduce memory usages
+
+**Check username in system**
+* 1M users
+
+With simple solution
+```
+// Add a million of users
+$go run main.go | redis-cli -p 6379 --pipe
+
+
+// Count all keys (db0:keys=1000000)
+INFO keyspace
+
+
+// Memory usage (79.01M)
+INFO memory
+
+
+// Check data in redis
+GET userId:45
+```
+
+
+With Bloom filter
+
+
 
