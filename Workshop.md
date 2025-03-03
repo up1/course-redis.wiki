@@ -35,3 +35,40 @@ $keys *
 * http://localhost:8001
 
 ## Data types workshop
+
+### String
+
+### [Hash](https://redis.io/docs/latest/develop/data-types/hashes/)
+* Structured data
+
+Product detail
+```
+// Add new products
+HSET product:1 name product01 price 100
+HSET product:2 name product02 price 200
+HSET product:3 name product03 price 300
+```
+
+// Get data by key and field
+HGET product:1 name
+HGET product:1 price
+
+// Get data by key and all fields
+HGETALL product:1
+
+// Add view count of product
+HINCRBY product:1 view_count 1
+HGETALL product:1
+
+### List
+* Stack and queue
+
+
+### Set
+
+### JSON
+
+
+
+### SortedSet
+
