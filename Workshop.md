@@ -208,6 +208,22 @@ GET userId:45
 
 
 With Bloom filter
+```
+// Delete all keys
+FLUSHALL
+
+// Create bloom filter
+BF.RESERVE users 0.001 1000000
+
+// Add user
+BF.ADD users "user01"
+
+// Check
+BF.EXISTS users "user01"
+
+// Memory usage (4.32M)
+INFO memory
+```
 
 
 
