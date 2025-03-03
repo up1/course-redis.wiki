@@ -14,7 +14,7 @@ $docker container run -d --name redis -p 6379:6379 -p 8001:8001 redis/redis-stac
 CONTAINER ID   IMAGE               COMMAND            CREATED              STATUS              PORTS                                            NAMES
 7de5d63626a3   redis/redis-stack   "/entrypoint.sh"   About a minute ago   Up About a minute   0.0.0.0:6379->6379/tcp, 0.0.0.0:8001->8001/tcp   redis
 ```
-## Access to redis from CLI
+### Access to redis from CLI
 ```
 $docker container exec -it redis bash
 $redis-cli
@@ -30,5 +30,7 @@ List of commands
 * flushdb or flushall
 
 
-## Access to redis from web browser
+### Access to redis from web browser
 * http://localhost:8001
+
+## Data types workshop
