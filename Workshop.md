@@ -57,6 +57,10 @@ HSET product:1 name product01 price 100
 HSET product:2 name product02 price 200
 HSET product:3 name product03 price 300
 
+// Add new products with expire time ( 5 second)
+HSET product:4 name product04 price 400
+HEXPIRE product:4 5 FIELDS 2 name price
+HGETALL product:4
 
 // Get data by key and field
 HGET product:1 name
