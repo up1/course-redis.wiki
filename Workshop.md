@@ -56,7 +56,7 @@ Product detail
 HSET product:1 name product01 price 100
 HSET product:2 name product02 price 200
 HSET product:3 name product03 price 300
-```
+
 
 // Get data by key and field
 HGET product:1 name
@@ -68,6 +68,7 @@ HGETALL product:1
 // Add view count of product
 HINCRBY product:1 view_count 1
 HGETALL product:1
+```
 
 ### List
 * Stack and queue
