@@ -37,6 +37,15 @@ $keys *
 ## Data types workshop
 
 ### String
+```
+SET key1 1
+
+// Expire in 5 seconds
+SET key2 2 EX 5
+
+GET key1
+GET key2
+```
 
 ### [Hash](https://redis.io/docs/latest/develop/data-types/hashes/)
 * Structured data
