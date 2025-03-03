@@ -104,10 +104,9 @@ LREM product:list 0 product:2
 
 ```
 
-**Working with queue**
-```
-// TODO
-```
+**Workshop with queue and stack**
+* Queue = First in First out
+* Stack = First in Last out
 
 
 ### [Set](https://redis.io/docs/latest/develop/data-types/sets/)
