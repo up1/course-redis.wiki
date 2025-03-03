@@ -185,12 +185,17 @@ ZREM product:viewcount product:1
 
 With simple solution
 ```
+// Delete all keys
+FLUSHALL
+
 // Add a million of users
 $go run main.go | redis-cli -p 6379 --pipe
 
 
 // Count all keys (db0:keys=1000000)
 INFO keyspace
+DBSIZE
+EVAL "return #redis.call('keys', 'userId:*')" 0
 
 
 // Memory usage (79.01M)
