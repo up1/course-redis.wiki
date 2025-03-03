@@ -1,6 +1,7 @@
 # List of softwares
 * [Docker](https://www.docker.com/products/docker-desktop/)
 * [VS Code](https://code.visualstudio.com/)
+* [Redis insight](https://redis.io/docs/latest/operate/redisinsight/)
 
 ## Check your docker is running ?
 ```
