@@ -74,11 +74,47 @@ HINCRBY product:1 view_count 1
 HGETALL product:1
 ```
 
-### List
+### [List](https://redis.io/docs/latest/develop/data-types/lists/)
 * Stack and queue
 
+**List of products**
+```
 
-### Set
+```
+
+**Working with queue**
+```
+```
+
+
+### [Set](https://redis.io/docs/latest/develop/data-types/sets/)
+* Unique keys in list/collection
+* Use for
+  * Track unique item
+  * Represent relationship
+  * Set operations => Union, intersection, difference
+
+```
+// Delete all keys
+FLUSHALL
+
+// Add new products
+HSET product:1 name product01 price 100
+
+// Add product to SET
+SADD product:set product:1
+SADD product:set product:1
+SADD product:set product:2
+
+// Get allmembers in SET
+SMEMBERS product:set
+
+// Remove
+SREM product:set product:1
+
+// Random remove
+SPOP product:set
+```
 
 ### JSON
 
