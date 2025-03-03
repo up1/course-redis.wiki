@@ -143,6 +143,7 @@ SPOP product:set
 * a collection of unique strings (members) ordered by an associated score
 * used for
   * [Leaderboard](https://redis.io/solutions/leaderboards/)
+  * [How can I sort a leaderboard on multiple fields?](https://redis.io/kb/doc/1p7wk5is89/how-can-i-sort-a-leaderboard-on-multiple-fields)
   * Rate limiter
   
 
