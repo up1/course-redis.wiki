@@ -140,9 +140,13 @@ SREM product:set product:1
 SPOP product:set
 ```
 
+### [Sorted Set](https://redis.io/docs/latest/develop/data-types/sorted-sets/)
+* a collection of unique strings (members) ordered by an associated score
+* used for
+  * Leaderboard
+  * Rate limiter
+  
+
 ### JSON
 
-
-
-### SortedSet
 
