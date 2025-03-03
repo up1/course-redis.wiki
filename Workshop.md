@@ -78,7 +78,29 @@ HGETALL product:1
 * Stack and queue
 
 **List of products**
+* Add product at left or right side
+  * RPUSH
+  * LPUSH
+
 ```
+// Delete all keys
+FLUSHALL
+
+// Add new products
+HSET product:1 name product01 price 100
+HSET product:2 name product02 price 200
+
+// Add products to list
+RPUSH product:list product:1
+RPUSH product:list product:2
+RPUSH product:list product:2
+
+// Get all elements in list
+LRANGE product:list 0 -1
+
+// Remove element in list
+LREM product:list 0 product:1
+LREM product:list 0 product:2
 
 ```
 
@@ -100,6 +122,7 @@ FLUSHALL
 
 // Add new products
 HSET product:1 name product01 price 100
+HSET product:2 name product02 price 200
 
 // Add product to SET
 SADD product:set product:1
