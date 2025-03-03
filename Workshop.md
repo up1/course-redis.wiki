@@ -23,9 +23,11 @@ $keys *
 
 List of commands
 * ping
-* set key value
-* get key
-* flushdb
+* set <key> <value>
+* get <key>
+* del <key>
+* keys <key>
+* flushdb or flushall
 
 
 ## Access to redis from web browser
