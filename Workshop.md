@@ -142,7 +142,7 @@ SPOP product:set
 ### [Sorted Set](https://redis.io/docs/latest/develop/data-types/sorted-sets/)
 * a collection of unique strings (members) ordered by an associated score
 * used for
-  * Leaderboard
+  * [Leaderboard](https://redis.io/solutions/leaderboards/)
   * Rate limiter
   
 
