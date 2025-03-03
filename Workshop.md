@@ -147,6 +147,35 @@ SPOP product:set
   * Rate limiter
   
 
+**List of hot products (by view count)**
+```
+// Delete all keys
+FLUSHALL
+
+// Add new products
+HSET product:1 name product01 price 100
+HSET product:2 name product02 price 200
+HSET product:3 name product03 price 300
+
+// Add products by page view
+ZADD product:viewcount 1 product:1
+ZADD product:viewcount 10 product:2
+ZADD product:viewcount 5 product:3
+
+// Top 10 products by page view (score high to low)
+ZREVRANGE product:viewcount 0 9
+
+// Increase score
+ZINCRBY product:viewcount 10 product:3
+
+// All (score low to high)
+ZRANGE product:viewcount 0 -1
+
+// Remove by member
+ZREM product:viewcount product:1
+
+```
+
 ### JSON
 
 
