@@ -23,10 +23,10 @@ $keys *
 
 List of commands
 * ping
-* set <key> <value>
-* get <key>
-* del <key>
-* keys <key>
+* set
+* get
+* del
+* keys
 * flushdb or flushall
 
 
