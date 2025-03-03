@@ -36,7 +36,7 @@ $keys *
 
 ## Data types workshop
 
-### String
+### String and [JSON](https://redis.io/docs/latest/develop/data-types/json/)
 ```
 SET key1 1
 
@@ -175,7 +175,5 @@ ZRANGE product:viewcount 0 -1
 ZREM product:viewcount product:1
 
 ```
-
-### JSON
 
 
