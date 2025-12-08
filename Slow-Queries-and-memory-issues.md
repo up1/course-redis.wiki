@@ -1,4 +1,4 @@
-# Slow Queries and memory usage
+# Slow Queries and memory issues
 
 ## 1. Detecting Slow Queries
 
