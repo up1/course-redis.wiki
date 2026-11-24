@@ -11,6 +11,9 @@ Never oversell | Atomic Lua reserve | `product:1001 stock`
 ## 1. Product cache (cache-aside: app loads from DB on miss, then writes here
 * [Hash](https://redis.io/docs/latest/develop/data-types/hashes/)
 ```
+redis-cli -p 6379 
+
+FLUSHALL
 HSET product:1001 name "Sneaker X" price 2990 stock 5
 EXPIRE product:1001 300
 HGETALL product:1001
@@ -19,6 +22,9 @@ TTL product:1001
 
 ## 2. Session shared by all app servers
 ```
+redis-cli -p 6379 
+
+FLUSHALL
 SET session:abc123 '{"uid":42}' EX 1800
 GET session:abc123
 ```
@@ -41,6 +47,10 @@ done
 ## 4. Leaderboard of top buyers
 * [Sorted Set](https://redis.io/docs/latest/develop/data-types/sorted-sets/)
 ```
+redis-cli -p 6379 
+
+FLUSHALL
+
 ZADD sales:today 3 alice 7 bob 5 carol
 ZINCRBY sales:today 5 alice        # alice is now 8
 ZREVRANGE sales:today 0 2 WITHSCORES   # alice 8, bob 7, carol 5
