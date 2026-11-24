@@ -27,13 +27,12 @@ GET session:abc123
 
 File `demo_rate_limit.sh`
 ```
-R="redis-cli -p 6379"
-$R FLUSHALL
+redis-cli -p 6379 FLUSHALL
 
 for i in 1 2 3 4 5 6 7; do
   key=rl:user42:$(( $(date +%s) / 10 ))
-  n=$($R INCR $key)
-  [ "$n" = 1 ] && $R EXPIRE $key 10 >/dev/null
+  n=$(redis-cli -p 6379 INCR $key)
+  [ "$n" = 1 ] && redis-cli -p 6379 EXPIRE $key 10 >/dev/null
   [ "$n" -gt 5 ] && echo "req $i: BLOCKED" || echo "req $i: ok"
 done
 # Result: requests 1-5 ok, 6-7 BLOCKED
