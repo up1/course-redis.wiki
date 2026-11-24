@@ -87,3 +87,55 @@ latency-monitor-threshold 50
 * io-threads offload socket read/write only. Command execution stays single-threaded. Leave at 1 (default) on machines with fewer than 4 cores. Redis 8 reworked I/O threading, so check the docs for your version.
 * Persistence is a trade-off, not a tuning knob: save / appendonly cost CPU, disk I/O and fork latency. Decide based on whether Redis is a cache or a database.
 * Avoid KEYS *, big SMEMBERS/HGETALL, and long Lua scripts at this scale: one slow command stalls all 50k clients.
+
+## 3. Verify
+```
+redis-cli -a change-me config get maxclients     # should be 50000, not clamped
+redis-cli -a change-me config get tcp-backlog
+cat /proc/$(pidof redis-server)/limits | grep 'open files'
+sysctl net.core.somaxconn
+ss -lnt sport = :6379          # Send-Q column = effective backlog
+redis-cli -a change-me info clients
+```
+
+## 4. Benchmark before and after
+
+### Method
+1.  Run the load generator on a separate machine if you can.
+2.  Raise the client's fd limit first: ulimit -n 100000.
+3.  Same command, same data, same duration for both runs. Repeat each run 3 times and use the median.
+4.  Record: requests/sec, p50/p99 latency, rejected_connections, and listen-queue drops.
+
+File `bench.sh`
+```
+#!/usr/bin/env bash
+# usage: bench.sh <label> <clients> [redis-server args...]
+label=$1; clients=$2; shift 2
+redis-server --port 6390 --dir /tmp --daemonize no --logfile /tmp/redis-$label.log "$@" >/dev/null 2>&1 &
+pid=$!; sleep 1
+echo "== $label (clients=$clients) =="
+redis-cli -p 6390 config get maxclients | tail -1 | sed 's/^/maxclients=/'
+redis-cli -p 6390 config get tcp-backlog | tail -1 | sed 's/^/tcp-backlog=/'
+redis-benchmark -p 6390 -c $clients -n 1000000 -t set,get -q --threads 2 2>&1 \
+  | tr '\r' '\n' | grep "requests per second" | tail -2
+redis-cli -p 6390 info stats | grep -E "rejected_connections|total_connections_received"
+redis-cli -p 6390 shutdown nosave 2>/dev/null; wait $pid 2>/dev/null
+```
+
+### Run before
+```
+./bench.sh baseline 50000
+```
+
+### Run after with tuning
+```
+sudo sysctl --system && ulimit -n 100000
+./bench.sh tuned 50000 --tcp-backlog 65535 --maxclients 50000 \
+  --io-threads 4 --io-threads-do-reads yes --save "" --appendonly no
+```
+
+Watch the listen queue overflow counters during a connection storm
+```
+nstat -az TcpExtListenOverflows TcpExtListenDrops   # run before and after
+watch -n1 'ss -lnt sport = :6390'
+```
