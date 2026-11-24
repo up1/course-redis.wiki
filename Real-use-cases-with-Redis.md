@@ -47,6 +47,28 @@ ZREVRANGE sales:today 0 2 WITHSCORES   # alice 8, bob 7, carol 5
 ZREVRANK sales:today carol         # 2 (zero-based rank)
 ```
 
+## 5. Overselling with stock=5
+
+File `reserve.lua`
+```
+local stock = tonumber(redis.call('HGET', KEYS[1], 'stock'))
+if stock and stock >= tonumber(ARGV[1]) then
+  redis.call('HINCRBY', KEYS[1], 'stock', -tonumber(ARGV[1]))
+  return 1
+end
+return 0
+```
+
+Check data
+```
+redis-cli -p 6379 FLUSHALL
+
+redis-cli -p 6379 HSET product:1001 name "Sneaker X" price 2990 stock 5
+
+for u in 1 2 3 4 5 6 7; do echo -n "buyer $u -> "; redis-cli -p 6379 --eval reserve.lua product:1001 , 1; done
+
+redis-cli -p 6379 HGET product:1001 stock
+```
 
 ## Inspect what you built
 ```
