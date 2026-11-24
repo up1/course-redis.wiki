@@ -47,3 +47,10 @@ ZINCRBY sales:today 5 alice        # alice is now 8
 ZREVRANGE sales:today 0 2 WITHSCORES   # alice 8, bob 7, carol 5
 ZREVRANK sales:today carol         # 2 (zero-based rank)
 ```
+
+
+## Inspect what you built
+```
+DBSIZE
+redis-cli -p 6379 --scan --pattern 'product:*'
+MEMORY USAGE product:1001
