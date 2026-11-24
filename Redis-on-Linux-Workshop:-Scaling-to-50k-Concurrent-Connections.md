@@ -1,0 +1,1 @@
+# Redis on Linux Workshop: Scaling to 50k Concurrent Connections
