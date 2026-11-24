@@ -17,3 +17,33 @@ HGETALL product:1001
 TTL product:1001
 ```
 
+## 2. Session shared by all app servers
+```
+SET session:abc123 '{"uid":42}' EX 1800
+GET session:abc123
+```
+
+## 3. Rate limit: max 5 requests per user per 10-second window
+
+File `demo_rate_limit.sh`
+```
+R="redis-cli -p 6379"
+$R FLUSHALL
+
+for i in 1 2 3 4 5 6 7; do
+  key=rl:user42:$(( $(date +%s) / 10 ))
+  n=$($R INCR $key)
+  [ "$n" = 1 ] && $R EXPIRE $key 10 >/dev/null
+  [ "$n" -gt 5 ] && echo "req $i: BLOCKED" || echo "req $i: ok"
+done
+# Result: requests 1-5 ok, 6-7 BLOCKED
+```
+
+## 4. Leaderboard of top buyers
+* [Sorted Set](https://redis.io/docs/latest/develop/data-types/sorted-sets/)
+```
+ZADD sales:today 3 alice 7 bob 5 carol
+ZINCRBY sales:today 5 alice        # alice is now 8
+ZREVRANGE sales:today 0 2 WITHSCORES   # alice 8, bob 7, carol 5
+ZREVRANK sales:today carol         # 2 (zero-based rank)
+```
