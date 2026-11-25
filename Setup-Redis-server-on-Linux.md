@@ -50,6 +50,14 @@ maxmemory-policy allkeys-lru   # use noeviction if Redis is a primary datastore
 logfile /var/log/redis/redis-server.log
 ```
 
+**OS tuning (recommended)**
+```
+echo 'vm.overcommit_memory = 1' | sudo tee -a /etc/sysctl.conf
+echo 'net.core.somaxconn = 1024' | sudo tee -a /etc/sysctl.conf
+sudo sysctl -p
+echo never | sudo tee /sys/kernel/mm/transparent_hugepage/enabled   # persist via rc.local or a systemd unit
+```
+
 
 
 
