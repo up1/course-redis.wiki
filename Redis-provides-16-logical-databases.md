@@ -2,13 +2,15 @@
 * 0-15
 
 ## Useful Database Commands & Limits
-* Check active keys across databases. Run INFO keyspace to see which database indices currently hold keys.
-* Count keys in the current database. Run DBSIZE.
+* Check active keys across databases
+  - Run `INFO keyspace` to see which database indices currently hold keys.
+* Count keys in the current database
+  - Run `DBSIZE`
 * Clear a single database
-  - Run FLUSHDB (avoid FLUSHALL, which wipes every database from 0 to 15
+  - Run `FLUSHDB` (avoid FLUSHALL, which wipes every database from 0 to 15
 * Increase the limit
   - If you need database index 16 or higher, update the databases directive in `redis.conf` 
-    - (for example, databases 32) and restart the Redis server.
+    - (for example, `databases 32`) and restart the Redis server.
 * Cluster limitation
   * Redis Cluster only supports database 0
   * running SELECT or -n with any other number will return an error
