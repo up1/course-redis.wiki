@@ -20,6 +20,19 @@ and the RedisBloom module) used to quickly test whether an item is a member of a
 * Deduplication. Prevent web crawlers from visiting the same URL twice or block duplicate ad impressions.
 * Fraud detection. Quickly flag known malicious IPs, blocked credit cards, or blacklisted URLs
 
+## Essential Redis Commands
+
+Command | Syntax | Description
+-- | -- | --
+BF.RESERVE | BF.RESERVE key error_rate capacity | Creates a custom filter with a specific false-positive rate (e.g., 0.01 for 1%) and expected item count.
+BF.ADD | BF.ADD key item | Adds a single item to the filter (creates the filter automatically with defaults if it doesn't exist).
+BF.MADD | BF.MADD key item1 item2 ... | Adds multiple items at once.
+BF.EXISTS | BF.EXISTS key item | Returns 1 if the item probably exists, or 0 if it definitely does not.
+BF.MEXISTS | BF.MEXISTS key item1 item2 ... | Checks multiple items at once.
+BF.INFO | BF.INFO key | Returns capacity, size, number of filters, and items inserted.
+
+
+
 ## Example :: Username is existed in system
 
 ### 1. Standard String Key-Value (1 Key Per User)
