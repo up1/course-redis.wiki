@@ -24,6 +24,25 @@ and the RedisBloom module) used to quickly test whether an item is a member of a
 
 ### 1. Standard String Key-Value (1 Key Per User)
 ```
+# 1. User registers "alice": store key (can optionally store user_id as value)
+SET user:taken:alice "usr_9821"
+# -> OK
+
+# 2. New user checks if "bob" is available
+EXISTS user:taken:bob
+# -> (integer) 0  (100% available)
+
+# 3. New user checks if "alice" is available
+EXISTS user:taken:alice
+# -> (integer) 1  (100% taken — no DB check needed)
+
+# 4. User deletes account: free up the username (not possible in Bloom filters)
+DEL user:taken:alice
+# -> (integer) 1
+
+# 5. Check memory footprint of just ONE key
+MEMORY USAGE user:taken:alice
+# -> (integer) 72  (48 bytes × 1,000,000 users = ~48 MB+)
 ```
 
 ### 2. Redis Bloom Filter (1 Key Total)
