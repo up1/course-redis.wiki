@@ -93,3 +93,24 @@ Run
 ```
 ./demo.sh key 30000
 ```
+
+Check redis
+```
+# 1. Memory is pinned at the limit
+docker exec redis-lab redis-cli info memory | grep -E 'used_memory_human|maxmemory_human'
+
+#   used_memory_human:20.04M   maxmemory_human:20.00M
+
+# 2. READ still works
+docker exec redis-lab redis-cli get key:1
+
+# 3. WRITE fails
+docker exec redis-lab redis-cli set newkey hello
+#   (error) OOM command not allowed when used memory > 'maxmemory' !!
+
+# 4. DELETE still works (it frees memory, so Redis allows it)
+docker exec redis-lab redis-cli del key:1                    
+
+# 5. Nothing was evicted
+docker exec redis-lab redis-cli info stats | grep evicted_keys # evicted_keys:0
+```
