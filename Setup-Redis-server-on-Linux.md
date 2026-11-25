@@ -177,6 +177,38 @@ redis-cli -p 6381 -a StrongPassword123 get test    # hello
 redis-cli -p 6380 -a StrongPassword123 set x 1     # READONLY error, as expected
 ```
 
+## Uninstall all !!
 
+Stop and disable all instances
+```
+sudo systemctl disable --now redis@6379 redis@6380 redis@6381
+sudo systemctl disable --now redis-server 2>/dev/null
+```
+
+Remove the custom systemd unit
+```
+sudo rm -f /etc/systemd/system/redis@.service
+sudo rm -rf /etc/systemd/system/redis-server.service.d   # only if you made an override earlier
+
+sudo systemctl daemon-reload
+sudo systemctl reset-failed
+```
+
+Uninstall the package
+```
+sudo apt purge -y redis-server redis-tools redis
+sudo apt autoremove -y
+```
+
+Delete configs, data and logs
+```
+sudo rm -rf /etc/redis /var/lib/redis /var/log/redis /run/redis
+```
+
+Remove the user and OS tuning (optional)
+```
+sudo userdel -r redis 2>/dev/null
+sudo groupdel redis 2>/dev/null
+```
 
 
