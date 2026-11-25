@@ -60,3 +60,36 @@ Start redis server
 docker compose up -d
 docker exec redis-lab redis-cli ping 
 ```
+
+Check starting config
+```
+docker exec redis-lab redis-cli config get maxmemory          # 20971520  (20 MB)
+docker exec redis-lab redis-cli config get maxmemory-policy   # noeviction
+```
+
+Watch live memory usages
+```
+watch -n1 "docker exec redis-lab redis-cli info memory | grep -E 'used_memory_human|maxmemory_human|maxmemory_policy'"
+```
+
+## 4. Generate problem !!
+
+File `demo.sh`
+```
+#!/usr/bin/env bash
+# Usage: ./demo.sh <prefix> <count> [value_bytes]
+# Writes <count> keys of ~value_bytes (default 1024) via redis-cli --pipe.
+# Prints only the summary ("errors: N, replies: M"); N = rejected writes.
+set -euo pipefail
+PREFIX="${1:?prefix}"; COUNT="${2:?count}"; SIZE="${3:-1024}"
+CONTAINER="${CONTAINER:-redis-lab}"
+VAL=$(head -c "$SIZE" /dev/zero | tr '\0' 'x')
+for i in $(seq 1 "$COUNT"); do echo "SET ${PREFIX}:${i} ${VAL}"; done \
+  | docker exec -i "$CONTAINER" redis-cli --pipe 2>&1 \
+  | grep -v '^OOM command not allowed' || true
+```
+
+Run
+```
+./demo.sh key 30000
+```
