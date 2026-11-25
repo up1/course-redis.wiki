@@ -89,3 +89,13 @@ seq 1 "$TOTAL" | awk -v prefix="$PREFIX" -v batch="$BATCH" '
   }
 ' | redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" --pipe
 ```
+
+Run
+```
+sh load_strings.sh
+```
+
+Check total memory used across Redis
+```
+redis-cli INFO memory | grep "used_memory_human"
+```
