@@ -21,6 +21,13 @@ and the RedisBloom module) used to quickly test whether an item is a member of a
 * Fraud detection. Quickly flag known malicious IPs, blocked credit cards, or blacklisted URLs
 
 ## Example :: Username is existed in system
+
+### 1. Standard String Key-Value (1 Key Per User)
+```
+```
+
+### 2. Redis Bloom Filter (1 Key Total)
+
 ```
 # Create a filter expecting 10,000 items with a 0.1% false-positive rate
 BF.RESERVE users:taken 0.001 10000
