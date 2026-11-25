@@ -7,7 +7,7 @@
 ## 1. Project structure
 ```
 redis-workshop/
-├── docker-compose.yml     # redis:7.4, mem_limit 64m
+├── docker-compose.yml     # redis:8.12, mem_limit 64m
 ├── conf/redis.conf        # maxmemory 20mb + noeviction (the "broken" start state)
 └── scripts/fill.sh        # bulk-write helper
 ```
