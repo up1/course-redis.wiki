@@ -61,3 +61,31 @@ BF.EXISTS users:taken "david"   # Returns 0 (definitely does not exist)
 # 4. Check memory footprint
 MEMORY USAGE users:taken
 ```
+
+## String Key-Value Bulk Load
+Create file `load_strings.sh`
+
+```
+#!/usr/bin/env bash
+set -euo pipefail
+
+REDIS_HOST="127.0.0.1"
+REDIS_PORT="6379"
+PREFIX="user:taken:"
+TOTAL=100000
+BATCH=1000
+
+# 1. Generate 100,000 key-value pairs, chunk by 1,000, and pipe into Redis
+seq 1 "$TOTAL" | awk -v prefix="$PREFIX" -v batch="$BATCH" '
+  {
+    line = line " " prefix "user_" $1 " 1"
+    if (NR % batch == 0) {
+      print "MSET" line
+      line = ""
+    }
+  }
+  END {
+    if (line != "") print "MSET" line
+  }
+' | redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" --pipe
+```
