@@ -98,6 +98,7 @@ sh load_strings.sh
 Check total memory used across Redis
 ```
 redis-cli INFO memory | grep "used_memory_human"
+redis-cli --memkeys
 ```
 
 ## Bloom Filter Bulk Load
@@ -142,4 +143,6 @@ Check total memory used across Redis
 redis-cli INFO memory | grep "used_memory_human"
 redis-cli BF.INFO users:bloom
 redis-cli MEMORY USAGE users:bloom
+
+redis-cli --memkeys
 ```
