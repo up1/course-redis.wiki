@@ -58,6 +58,49 @@ sudo sysctl -p
 echo never | sudo tee /sys/kernel/mm/transparent_hugepage/enabled   # persist via rc.local or a systemd unit
 ```
 
+## 2. Master-replica (1 master, 2 replicas) in same server
+
+Instance | Port | Config | Data dir
+-- | -- | -- | --
+master | 6379 | /etc/redis/redis-6379.conf | /var/lib/redis/6379
+replica1 | 6380 | /etc/redis/redis-6380.conf | /var/lib/redis/6380
+replica2 | 6381 | /etc/redis/redis-6381.conf | /var/lib/redis/6381
+
+**2.1 Stop the default service**
+```
+sudo systemctl disable --now redis-server
+
+redis-cli
+```
+**2.2 Create the directories**
+
+```
+for p in 6379 6380 6381; do
+  sudo mkdir -p /var/lib/redis/$p
+  sudo chown redis:redis /var/lib/redis/$p
+done
+
+sudo mkdir -p /var/log/redis && sudo chown redis:redis /var/log/redis
+```
+
+**2.3 Config files Master: `/etc/redis/redis-6379.conf`**
+```
+bind 127.0.0.1
+port 6379
+protected-mode yes
+requirepass StrongPassword123
+masterauth StrongPassword123
+
+dir /var/lib/redis/6379
+pidfile /run/redis/redis-6379.pid
+logfile /var/log/redis/redis-6379.log
+dbfilename dump.rdb
+
+appendonly yes
+appendfilename "appendonly.aof"
+maxmemory 512mb
+maxmemory-policy allkeys-lru
+```
 
 
 
