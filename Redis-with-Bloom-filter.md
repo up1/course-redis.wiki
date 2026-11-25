@@ -48,13 +48,16 @@ MEMORY USAGE user:taken:alice
 ### 2. Redis Bloom Filter (1 Key Total)
 
 ```
-# Create a filter expecting 10,000 items with a 0.1% false-positive rate
+# 1. Create a filter expecting 10,000 items with a 0.1% false-positive rate
 BF.RESERVE users:taken 0.001 10000
 
-# Add usernames
+# 2. Add usernames
 BF.MADD users:taken "alice" "bob" "charlie"
 
-# Check existence
+# 3. Check existence
 BF.EXISTS users:taken "alice"   # Returns 1 (probably exists)
 BF.EXISTS users:taken "david"   # Returns 0 (definitely does not exist)
+
+# 4. Check memory footprint
+MEMORY USAGE users:taken
 ```
