@@ -16,6 +16,14 @@ sudo apt-get install redis
 redis-server --version
 ```
 
+Install redis-cli
+```
+sudo apt install redis-tools -y
+
+redis-cli
+```
+
+
 **Enable and restart redis service**
 * Config file `/etc/redis/redis.conf`
 ```
