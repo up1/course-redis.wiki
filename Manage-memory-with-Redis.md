@@ -123,3 +123,17 @@ docker exec redis-lab redis-cli config set maxmemory-policy allkeys-lru
 # Try to write a new key
 docker exec redis-lab redis-cli set newkey hello 
 ```
+
+Load again !!
+```
+./demo.sh key 30000
+```
+
+Check redis again
+```
+docker exec redis-lab redis-cli info stats  | grep evicted_keys
+docker exec redis-lab redis-cli info memory | grep used_memory_human
+docker exec redis-lab redis-cli dbsize
+docker exec redis-lab redis-cli get key:2
+docker exec redis-lab redis-cli get new:30000 
+```
