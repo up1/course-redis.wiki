@@ -19,3 +19,16 @@ and the RedisBloom module) used to quickly test whether an item is a member of a
 * Username & email checks. Instantly verify if a username is already taken during sign-up.
 * Deduplication. Prevent web crawlers from visiting the same URL twice or block duplicate ad impressions.
 * Fraud detection. Quickly flag known malicious IPs, blocked credit cards, or blacklisted URLs
+
+## Example :: Username is existed in system
+```
+# Create a filter expecting 10,000 items with a 0.1% false-positive rate
+BF.RESERVE users:taken 0.001 10000
+
+# Add usernames
+BF.MADD users:taken "alice" "bob" "charlie"
+
+# Check existence
+BF.EXISTS users:taken "alice"   # Returns 1 (probably exists)
+BF.EXISTS users:taken "david"   # Returns 0 (definitely does not exist)
+```
