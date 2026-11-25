@@ -7,11 +7,11 @@ and the RedisBloom module) used to quickly test whether an item is a member of a
 ```
 
 ## Important Considerations
-* False Positives: Remember, Bloom filters can have false positives ( BF.EXISTS returns true for an item never added) 
+* **False Positives**: Remember, Bloom filters can have false positives ( BF.EXISTS returns true for an item never added) 
   - but `never false negatives` (if BF.EXISTS returns false, the item is definitely not there)
-* Error Rate and Capacity: Carefully choose these parameters when creating the filter. 
+* **Error Rate and Capacity**: Carefully choose these parameters when creating the filter. 
   - A lower error rate and larger capacity will consume more memory in Redis
-* No Deletion: Standard Bloom filters do not support deleting items. 
+* **No Deletion**: Standard Bloom filters do not support deleting items. 
   - If you need deletion, you might look into Counting Bloom filters
 
 ## Common Use Cases
