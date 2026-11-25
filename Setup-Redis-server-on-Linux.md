@@ -102,6 +102,80 @@ maxmemory 512mb
 maxmemory-policy allkeys-lru
 ```
 
+**2.4 Replicas: same file, with the port, paths and replicaof changed**
+
+Generate both from the master file
+```
+for p in 6380 6381; do
+  sudo sed "s/6379/$p/g" /etc/redis/redis-6379.conf | sudo tee /etc/redis/redis-$p.conf >/dev/null
+  printf 'replicaof 127.0.0.1 6379\nreplica-read-only yes\n' | sudo tee -a /etc/redis/redis-$p.conf >/dev/null
+done
+
+
+sudo chown redis:redis /etc/redis/redis-6380.conf
+sudo chown redis:redis /etc/redis/redis-6381.conf
+
+sudo chmod 640 /etc/redis/redis-6380.conf
+sudo chmod 640 /etc/redis/redis-6381.conf
+```
+
+**2.5 Create systemd template unit**
+* Create file `/etc/systemd/system/redis@.service`
+
+```
+[Unit]
+Description=Redis instance on port %i
+After=network.target
+
+[Service]
+User=redis
+Group=redis
+ExecStart=/usr/bin/redis-server /etc/redis/redis-%i.conf --supervised systemd --daemonize no
+Restart=always
+LimitNOFILE=65535
+RuntimeDirectory=redis
+RuntimeDirectoryMode=2755
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**2.6 Start, master first**
+```
+sudo systemctl daemon-reload
+
+# Master
+sudo systemctl enable --now redis@6379
+
+# Replicas
+sudo systemctl enable --now redis@6380 redis@6381
+
+# Status of servers
+systemctl status redis@6379 redis@6380 redis@6381 --no-pager
+```
+
+**2.7 Verify**
+```
+# role:master, connected_slaves:2
+redis-cli -p 6379 -a StrongPassword123 info replication
+
+# role:slave, master_link_status:up
+redis-cli -p 6380 -a StrongPassword123 info replication
+redis-cli -p 6381 -a StrongPassword123 info replication
+```
+
+Testing with data
+```
+# Set data on master
+redis-cli -p 6379 -a StrongPassword123 set test hello
+
+# Get data on master and slave
+redis-cli -p 6379 -a StrongPassword123 get test
+redis-cli -p 6380 -a StrongPassword123 get test    # hello
+redis-cli -p 6381 -a StrongPassword123 get test    # hello
+
+redis-cli -p 6380 -a StrongPassword123 set x 1     # READONLY error, as expected
+```
 
 
 
