@@ -114,3 +114,12 @@ docker exec redis-lab redis-cli del key:1
 # 5. Nothing was evicted
 docker exec redis-lab redis-cli info stats | grep evicted_keys # evicted_keys:0
 ```
+
+## 5. Fix without restart redis
+* config maxmemory-policy=allkeys-lru
+```
+docker exec redis-lab redis-cli config set maxmemory-policy allkeys-lru
+
+# Try to write a new key
+docker exec redis-lab redis-cli set newkey hello 
+```
