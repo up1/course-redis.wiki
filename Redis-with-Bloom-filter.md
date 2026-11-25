@@ -146,3 +146,16 @@ redis-cli MEMORY USAGE users:bloom
 
 redis-cli --memkeys
 ```
+
+## Performance & Memory Comparison (100,000 Users)
+
+
+Metric | Bloom Filter (BF.MADD) | String Key-Value (MSET)
+-- | -- | --
+Load Time (Pipelined) | ~0.1 – 0.3 seconds | ~0.2 – 0.5 seconds
+Network Round-Trips | 1 (via pipeline) | 1 (via pipeline)
+Total Memory Used | ~180 KB | ~7.5 MB – 10 MB
+Keys Created | 1 | 100,000
+
+
+
