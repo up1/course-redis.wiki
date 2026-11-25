@@ -99,3 +99,47 @@ Check total memory used across Redis
 ```
 redis-cli INFO memory | grep "used_memory_human"
 ```
+
+## Bloom Filter Bulk Load
+
+Create file `load_bloom.sh`
+```
+#!/usr/bin/env bash
+set -euo pipefail
+
+REDIS_HOST="127.0.0.1"
+REDIS_PORT="6379"
+KEY="users:bloom"
+TOTAL=100000
+BATCH=1000
+
+# 1. Reserve capacity first (0.1% error rate for 100,000 items)
+redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" BF.RESERVE "$KEY" 0.001 "$TOTAL"
+
+# 2. Generate 100,000 users, chunk by 1,000 with awk, and pipe into Redis
+seq 1 "$TOTAL" | awk -v key="$KEY" -v batch="$BATCH" '
+  {
+    line = line " user_" $1
+    if (NR % batch == 0) {
+      print "BF.MADD " key line
+      line = ""
+    }
+  }
+  END {
+    if (line != "") print "BF.MADD " key line
+  }
+' | redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" --pipe
+```
+
+Run
+```
+redis-cli flushall
+sh load_bloom.sh
+```
+
+Check total memory used across Redis
+```
+redis-cli INFO memory | grep "used_memory_human"
+redis-cli BF.INFO users:bloom
+redis-cli MEMORY USAGE users:bloom
+```
