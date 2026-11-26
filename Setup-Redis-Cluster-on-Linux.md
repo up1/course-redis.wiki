@@ -168,3 +168,20 @@ Start 7000
 sudo systemctl start redis-cluster@7000
 redis-cli -p 7001 -a StrongPassword123 cluster nodes   # 7000 is now a replica of the new master
 ```
+
+## 7. Add nodes and reshard
+```
+# Create two new nodes on 7006 and 7007
+redis-cli -a StrongPassword123 --cluster add-node 127.0.0.1:7006 127.0.0.1:7000
+redis-cli -a StrongPassword123 --cluster add-node 127.0.0.1:7007 127.0.0.1:7000 --cluster-slave
+redis-cli -a StrongPassword123 --cluster reshard 127.0.0.1:7000    # move e.g. 4096 slots to the new master
+redis-cli -a StrongPassword123 --cluster rebalance 127.0.0.1:7000
+```
+
+## Delete all
+```
+for p in 7000 7001 7002 7003 7004 7005; do sudo systemctl disable --now redis-cluster@$p; done
+
+sudo rm -rf /var/lib/redis/700* /etc/redis/redis-700*.conf /var/log/redis/redis-700*.log
+sudo rm /etc/systemd/system/redis-cluster@.service && sudo systemctl daemon-reload
+```
