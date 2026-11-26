@@ -13,3 +13,18 @@ Node | Port | Bus port | Expected role
 5 | 7004 | 17004 | replica
 6 | 7005 | 17005 | replica
 
+## 1. Install, check and disable service
+```
+sudo apt-get install lsb-release curl gpg
+curl -fsSL https://packages.redis.io/gpg | sudo gpg --dearmor -o /usr/share/keyrings/redis-archive-keyring.gpg
+sudo chmod 644 /usr/share/keyrings/redis-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/redis.list
+sudo apt-get update
+sudo apt-get install redis
+
+
+sudo systemctl disable --now redis-server
+redis-server --version
+
+redis-cli
+```
