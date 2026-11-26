@@ -57,6 +57,7 @@ cluster-enabled yes
 cluster-config-file nodes-$p.conf
 cluster-node-timeout 5000
 cluster-require-full-coverage yes
+cluster-bus-port-protected-mode no
 EOF
 done
 ```
@@ -64,11 +65,52 @@ done
 Change permission
 ```
 sudo ls -la /var/lib/redis
-sudo chown -R redis:redis /var/lib/redis /var/log/redis /etc/redis/redis-700*.conf
+
+sudo chown -R redis:redis /var/lib/redis /var/log/redis
+sudo chown redis:redis /etc/redis/redis-7000.conf
+sudo chown redis:redis /etc/redis/redis-7001.conf
+sudo chown redis:redis /etc/redis/redis-7002.conf
+sudo chown redis:redis /etc/redis/redis-7003.conf
+sudo chown redis:redis /etc/redis/redis-7004.conf
+sudo chown redis:redis /etc/redis/redis-7005.conf
+
+sudo ls -la /etc/redis/
 ```
 
 **Cluster settings**
 * cluster-enabled yes turns on cluster mode
 * cluster-config-file is generated and managed by Redis, so never edit it by hand
 * cluster-node-timeout 5000 means a node is considered failing after 5 seconds without a response
+
+## 3. Start services
+
+Create systemd template: `/etc/systemd/system/redis-cluster@.service`
+```
+[Unit]
+Description=Redis cluster node %i
+After=network.target
+
+[Service]
+User=redis
+Group=redis
+ExecStart=/usr/bin/redis-server /etc/redis/redis-%i.conf --supervised systemd --daemonize no
+Restart=always
+LimitNOFILE=65535
+RuntimeDirectory=redis
+RuntimeDirectoryMode=2755
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Start all
+```
+sudo systemctl daemon-reload
+
+for p in 7000 7001 7002 7003 7004 7005; do sudo systemctl enable --now redis-cluster@$p; done
+
+# expect 7000-7005 and 17000-17005
+ss -tlnp | grep redis      
+```
+
 
