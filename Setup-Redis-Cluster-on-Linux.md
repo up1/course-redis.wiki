@@ -34,6 +34,7 @@ redis-cli
 Create folder to keep config files
 ```
 sudo mkdir -p /var/log/redis
+sudo mkdir -p  /etc/redis/
 ```
 
 Create config files
