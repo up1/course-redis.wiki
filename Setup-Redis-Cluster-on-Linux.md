@@ -109,8 +109,16 @@ sudo systemctl daemon-reload
 
 for p in 7000 7001 7002 7003 7004 7005; do sudo systemctl enable --now redis-cluster@$p; done
 
+
+sudo systemctl status redis-cluster@7000
+sudo systemctl status redis-cluster@7001
+sudo systemctl status redis-cluster@7002
+sudo systemctl status redis-cluster@7003
+sudo systemctl status redis-cluster@7004
+sudo systemctl status redis-cluster@7005
+
 # expect 7000-7005 and 17000-17005
-ss -tlnp | grep redis      
+ss -tlnp   
 ```
 
 
