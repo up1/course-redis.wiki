@@ -145,3 +145,26 @@ redis-cli -c -p 7000 -a StrongPassword123
 > set hello world
 > cluster keyslot foo  # 12182
 ```
+
+## 6. Failover test
+```
+# 1. Find a master
+redis-cli -p 7000 -a StrongPassword123 cluster nodes | grep master
+
+# 2. Kill it (assume 7000 is a master)
+sudo systemctl stop redis-cluster@7000
+
+# 3. Wait about 5-10 seconds, then look again
+redis-cli -p 7001 -a StrongPassword123 cluster nodes
+```
+
+Get data
+```
+redis-cli -c -p 7001 -a StrongPassword123 get foo
+```
+
+Start 7000
+```
+sudo systemctl start redis-cluster@7000
+redis-cli -p 7001 -a StrongPassword123 cluster nodes   # 7000 is now a replica of the new master
+```
