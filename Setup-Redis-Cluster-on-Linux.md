@@ -128,3 +128,20 @@ redis-cli -a StrongPassword123 --cluster create \
   127.0.0.1:7003 127.0.0.1:7004 127.0.0.1:7005 \
   --cluster-replicas 1
 ```
+
+Check cluster
+```
+redis-cli -p 7000 -a StrongPassword123 cluster info | head -8     # cluster_state:ok
+redis-cli -p 7000 -a StrongPassword123 cluster nodes              # who is master/replica, slot ranges
+redis-cli -a StrongPassword123 --cluster check 127.0.0.1:7000
+```
+
+## 5. Add data with sharding and hash slots
+```
+redis-cli -p 7000 -a StrongPassword123 set foo bar
+
+redis-cli -c -p 7000 -a StrongPassword123
+> set foo bar          # -> Redirected to slot [12182] located at 127.0.0.1:7002
+> set hello world
+> cluster keyslot foo  # 12182
+```
